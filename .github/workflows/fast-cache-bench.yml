@@ -105,3 +105,93 @@ jobs:
 
       - name: Record fast-cache restore
         run: echo "fast_cache_restore_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: fast-cache save l9
+        uses: yoshi-taka/fast-cache-action/save@main
+        env:
+          FAST_CACHE_ZSTD_LEVEL: "9"
+          FAST_CACHE_METRICS_FILE: ${{ runner.temp }}/fast-save-l9.jsonl
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: fc-bench-l9-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Show l9 metrics
+        if: always()
+        run: cat "${{ runner.temp }}/fast-save-l9.jsonl" 2>/dev/null || true
+
+      - name: fast-cache save l15
+        uses: yoshi-taka/fast-cache-action/save@main
+        env:
+          FAST_CACHE_ZSTD_LEVEL: "15"
+          FAST_CACHE_METRICS_FILE: ${{ runner.temp }}/fast-save-l15.jsonl
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: fc-bench-l15-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Show l15 metrics
+        if: always()
+        run: cat "${{ runner.temp }}/fast-save-l15.jsonl" 2>/dev/null || true
+
+      - name: fast-cache save l19
+        uses: yoshi-taka/fast-cache-action/save@main
+        env:
+          FAST_CACHE_ZSTD_LEVEL: "19"
+          FAST_CACHE_METRICS_FILE: ${{ runner.temp }}/fast-save-l19.jsonl
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: fc-bench-l19-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Show l19 metrics
+        if: always()
+        run: cat "${{ runner.temp }}/fast-save-l19.jsonl" 2>/dev/null || true
+
+      - name: fast-cache save conc16
+        uses: yoshi-taka/fast-cache-action/save@main
+        env:
+          CACHE_UPLOAD_CONCURRENCY: "16"
+          FAST_CACHE_METRICS_FILE: ${{ runner.temp }}/fast-save-conc16.jsonl
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: fc-bench-conc16-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Show conc16 metrics
+        if: always()
+        run: cat "${{ runner.temp }}/fast-save-conc16.jsonl" 2>/dev/null || true
+
+      - name: fast-cache save conc4
+        uses: yoshi-taka/fast-cache-action/save@main
+        env:
+          CACHE_UPLOAD_CONCURRENCY: "4"
+          FAST_CACHE_METRICS_FILE: ${{ runner.temp }}/fast-save-conc4.jsonl
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: fc-bench-conc4-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Show conc4 metrics
+        if: always()
+        run: cat "${{ runner.temp }}/fast-save-conc4.jsonl" 2>/dev/null || true
+
+      - name: fast-cache save block16
+        uses: yoshi-taka/fast-cache-action/save@main
+        env:
+          FAST_CACHE_UPLOAD_BLOCK_SIZE: "16777216"
+          FAST_CACHE_METRICS_FILE: ${{ runner.temp }}/fast-save-block16.jsonl
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: fc-bench-block16-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Show block16 metrics
+        if: always()
+        run: cat "${{ runner.temp }}/fast-save-block16.jsonl" 2>/dev/null || true
