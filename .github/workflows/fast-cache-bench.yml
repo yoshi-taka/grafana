@@ -2,6 +2,10 @@ name: fast-cache bench
 
 on:
   workflow_dispatch:
+    inputs:
+      prefetch:
+        description: "FAST_CACHE_PREFETCH"
+        default: "64"
   push:
     branches: [main]
 
@@ -39,6 +43,7 @@ jobs:
         uses: yoshi-taka/fast-cache-action/save@main
         env:
           FAST_CACHE_METRICS_FILE: ${{ runner.temp }}/fast-save-metrics.jsonl
+          FAST_CACHE_PREFETCH: ${{ inputs.prefetch }}
         with:
           path: |
             ~/go/pkg/mod
