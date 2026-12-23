@@ -32,20 +32,6 @@ jobs:
           go mod download
           go build ./pkg/...
 
-      - name: Measure actions/cache save
-        run: echo "START_NS=$(date +%s%N)" >> "$GITHUB_ENV"
-
-      - name: actions/cache save
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            ~/go/pkg/mod
-            ~/.cache/go-build
-          key: fc-bench-upstream-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - name: Record actions/cache save
-        run: echo "actions_cache_save_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
-
       - name: Measure fast-cache save
         run: echo "START_NS=$(date +%s%N)" >> "$GITHUB_ENV"
 
@@ -60,24 +46,24 @@ jobs:
       - name: Record fast-cache save
         run: echo "fast_cache_save_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Wipe the caches
-        run: |
-          chmod -R u+w ~/go/pkg/mod ~/.cache/go-build 2>/dev/null || true
-          rm -rf ~/go/pkg/mod ~/.cache/go-build
-
-      - name: Measure actions/cache restore
+      - name: Measure actions/cache save
         run: echo "START_NS=$(date +%s%N)" >> "$GITHUB_ENV"
 
-      - name: actions/cache restore
-        uses: actions/cache/restore@v4
+      - name: actions/cache save
+        uses: actions/cache/save@v4
         with:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
           key: fc-bench-upstream-${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: Record actions/cache restore
-        run: echo "actions_cache_restore_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
+      - name: Record actions/cache save
+        run: echo "actions_cache_save_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Wipe the caches
+        run: |
+          chmod -R u+w ~/go/pkg/mod ~/.cache/go-build 2>/dev/null || true
+          rm -rf ~/go/pkg/mod ~/.cache/go-build
 
       - name: Wipe the caches again
         run: |
@@ -94,6 +80,20 @@ jobs:
             ~/go/pkg/mod
             ~/.cache/go-build
           key: fc-bench-fast-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Measure actions/cache restore
+        run: echo "START_NS=$(date +%s%N)" >> "$GITHUB_ENV"
+
+      - name: actions/cache restore
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: fc-bench-upstream-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Record actions/cache restore
+        run: echo "actions_cache_restore_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Record fast-cache restore
         run: echo "fast_cache_restore_ms=$(( ($(date +%s%N) - START_NS) / 1000000 ))" >> "$GITHUB_STEP_SUMMARY"
