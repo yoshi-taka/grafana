@@ -113,9 +113,10 @@ jobs:
 
       - name: Probe parallel read throughput
         run: |
-          bun -e '
+          node --input-type=module -e '
           import { readdirSync, statSync } from "node:fs";
           import { open } from "node:fs/promises";
+          import { spawnSync } from "node:child_process";
           import * as path from "node:path";
           const root = process.env.HOME + "/go/pkg/mod";
           const files = [];
@@ -155,7 +156,7 @@ jobs:
           }
           for (let round = 0; round < 2; round++) {
             for (const concurrency of [1, 2, 4]) {
-              Bun.spawnSync(["sudo", "sh", "-c", "sync; echo 3 > /proc/sys/vm/drop_caches"]);
+              spawnSync("sudo", ["sh", "-c", "sync; echo 3 > /proc/sys/vm/drop_caches"]);
               const ms = await pass(concurrency);
               console.log(`read c=${concurrency}: ${ms.toFixed(0)} ms (${(totalBytes / 1048576 / (ms / 1000)).toFixed(0)} MiB/s)`);
             }
